@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[project]
+name = "kartoza-world-qgis"
+version = "0.1.0"
+description = "QGIS plugin providing Kartoza World vector tile map styles"
+license = "GPL-3.0-or-later"
+authors = [
+    {name = "Kartoza (Pty) Ltd", email = "info@kartoza.com"},
+]
+requires-python = ">=3.9"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "D",    # pydocstyle
+    "S",    # bandit security
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "UP",   # pyupgrade
+]
+ignore = [
+    "D100",  # missing module docstring (covered by file headers)
+    "N802",  # function name should be lowercase (QGIS uses classFactory)
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.isort]
+profile = "black"
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+skips = ["B101"]  # assert used in tests
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

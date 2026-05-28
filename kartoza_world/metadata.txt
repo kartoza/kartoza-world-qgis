@@ -1,0 +1,19 @@
+[general]
+name=Kartoza World
+qgisMinimumVersion=3.28
+qgisMaximumVersion=4.99
+description=Adds Kartoza World vector tile map styles to QGIS. 21 beautiful map styles from world.kartoza.com.
+version=0.1.0
+author=Kartoza
+email=info@kartoza.com
+about=Provides instant access to 21 curated vector tile map styles from world.kartoza.com including Classic, Neon, Blueprint, Noir, Matrix, and more. Each style is added as a vector tile layer connection. Made with love by Kartoza.
+tracker=https://github.com/kartoza/kartoza-world-qgis/issues
+repository=https://github.com/kartoza/kartoza-world-qgis
+tags=vector tiles,basemap,kartoza,map styles,openstreetmap
+homepage=https://world.kartoza.com
+category=Web
+icon=icons/kartoza-world.png
+experimental=False
+deprecated=False
+hasProcessingProvider=no
+server=False

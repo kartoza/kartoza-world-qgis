@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Configuration for wimpysworld/tailor
+# https://github.com/wimpysworld/tailor
+
+description: Ready-to-wear project template for Kartoza World QGIS Plugin
+license: GPL-3.0-or-later
+refitted: "2026-05-28"
+
+repository:
+  allow_merge_commit: false
+  allow_squash_merge: true
+  allow_rebase_merge: true
+  allow_update_branch: true
+  delete_branch_on_merge: true
+  has_discussions: true
+  has_issues: true
+  has_projects: false
+  has_wiki: false
+  merge_commit_title: PR_TITLE
+  squash_merge_commit_title: PR_TITLE
+  default_branch: main
+  topics:
+    - qgis
+    - qgis-plugin
+    - vector-tiles
+    - mapbox-gl
+    - kartoza
+    - openstreetmap
+    - basemap
+
+labels:
+  - name: bug
+    color: "d73a4a"
+    description: Something isn't working
+  - name: enhancement
+    color: "a2eeef"
+    description: New feature or request
+  - name: documentation
+    color: "0075ca"
+    description: Improvements or additions to documentation
+  - name: good first issue
+    color: "7057ff"
+    description: Good for newcomers
+  - name: help wanted
+    color: "008672"
+    description: Extra attention is needed
+  - name: dependency
+    color: "0366d6"
+    description: Dependency update
+  - name: ci
+    color: "e4e669"
+    description: GitHub Actions update
+  - name: security
+    color: "d73a4a"
+    description: Security related
+  - name: hacktoberfest
+    color: "ff7518"
+    description: Hacktoberfest contribution
+
+swatches:
+  - path: .github/workflows/ci.yml
+    alteration: always
+  - path: .github/workflows/release.yml
+    alteration: always
+  - path: .github/workflows/docs.yml
+    alteration: always
+  - path: .github/FUNDING.yml
+    alteration: first-fit
+  - path: .github/pull_request_template.md
+    alteration: always
+  - path: .github/ISSUE_TEMPLATE/bug_report.md
+    alteration: always
+  - path: .github/ISSUE_TEMPLATE/feature_request.md
+    alteration: always
+  - path: CODE_OF_CONDUCT.md
+    alteration: always
+  - path: CONTRIBUTING.md
+    alteration: always
+  - path: SECURITY.md
+    alteration: always
+  - path: SUPPORT.md
+    alteration: always
+  - path: .pre-commit-config.yaml
+    alteration: first-fit
+  - path: flake.nix
+    alteration: first-fit
+  - path: .gitignore
+    alteration: first-fit

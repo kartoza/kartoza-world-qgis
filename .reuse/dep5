@@ -1,0 +1,56 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Kartoza World QGIS Plugin
+Upstream-Contact: Kartoza (Pty) Ltd <info@kartoza.com>
+Source: https://github.com/kartoza/kartoza-world-qgis
+
+Files: kartoza_world/metadata.txt
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: kartoza_world/icons/*
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: docs/*
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: mkdocs.yml
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: .github/*
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: .pre-commit-config.yaml
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: .gitignore
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: flake.nix flake.lock
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: .tailor.yml
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: .exrc .nvim.lua
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: PROMPT.log
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: pyproject.toml
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
+Files: LICENSE
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later

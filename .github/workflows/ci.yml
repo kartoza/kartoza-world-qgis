@@ -1,0 +1,215 @@
+# SPDX-FileCopyrightText: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ── Code Quality ──────────────────────────────────────────────
+  lint:
+    name: Lint & Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install ruff black isort codespell pydocstyle tomli
+      - name: Ruff check
+        run: ruff check kartoza_world/ tests/
+      - name: Ruff format check
+        run: ruff format --check kartoza_world/ tests/
+      - name: isort check
+        run: isort --check --profile black kartoza_world/ tests/
+      - name: Spell check
+        run: codespell --skip "*.json,*.zip,*.lock,LICENSES/*" kartoza_world/ tests/ docs/
+      - name: Docstring check (Google style)
+        run: pydocstyle --convention=google kartoza_world/
+
+  # ── Tests ─────────────────────────────────────────────────────
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: pip install pytest
+      - name: Run tests
+        run: pytest tests/test_styles.py -v
+
+  # ── REUSE License Compliance ──────────────────────────────────
+  reuse:
+    name: REUSE Compliance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: REUSE compliance check
+        uses: fsfe/reuse-action@v4
+
+  # ── Security: Bandit ──────────────────────────────────────────
+  security-bandit:
+    name: Security (Bandit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install bandit
+        run: pip install "bandit[toml]"
+      - name: Run bandit
+        run: bandit -r kartoza_world/ -c pyproject.toml -f json -o bandit-report.json || true
+      - name: Display results
+        run: bandit -r kartoza_world/ -c pyproject.toml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bandit-report
+          path: bandit-report.json
+          retention-days: 30
+
+  # ── Security: Bearer SAST ─────────────────────────────────────
+  security-bearer:
+    name: Security (Bearer)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bearer security scan
+        uses: bearer/bearer-action@v2
+        with:
+          path: kartoza_world/
+          format: json
+          output: bearer-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bearer-report
+          path: bearer-report.json
+          retention-days: 30
+
+  # ── CVE Scanning (Trivy) ─────────────────────────────────────
+  cve-scan:
+    name: CVE Scan (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: 1
+      - name: Trivy SARIF report
+        uses: aquasecurity/trivy-action@master
+        if: always()
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy-results.sarif
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-report
+          path: trivy-results.sarif
+          retention-days: 30
+
+  # ── SBOM Generation ───────────────────────────────────────────
+  sbom:
+    name: SBOM Generation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate SBOM with Syft
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.spdx.json
+          retention-days: 90
+
+  # ── License Audit ─────────────────────────────────────────────
+  license-audit:
+    name: License Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install pip-licenses reuse
+      - name: Check REUSE compliance
+        run: reuse lint
+      - name: List dependency licenses
+        run: pip-licenses --format=table --with-license-file --no-license-path || true
+
+  # ── Sentinel (gate all checks) ───────────────────────────────
+  sentinel:
+    name: All Checks Pass
+    if: always()
+    needs:
+      - lint
+      - test
+      - reuse
+      - security-bandit
+      - security-bearer
+      - cve-scan
+      - sbom
+      - license-audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        run: |
+          results=("${{ needs.lint.result }}" "${{ needs.test.result }}" \
+                   "${{ needs.reuse.result }}" "${{ needs.security-bandit.result }}" \
+                   "${{ needs.security-bearer.result }}" "${{ needs.cve-scan.result }}" \
+                   "${{ needs.sbom.result }}" "${{ needs.license-audit.result }}")
+          for r in "${results[@]}"; do
+            if [[ "$r" == "failure" || "$r" == "cancelled" ]]; then
+              echo "One or more jobs failed or were cancelled."
+              exit 1
+            fi
+          done
+          echo "All checks passed."
+
+  # ── Plugin Package (PR artifacts - 7 day retention) ──────────
+  package-pr:
+    name: Build Plugin (PR)
+    if: github.event_name == 'pull_request'
+    needs: [sentinel]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build plugin ZIP
+        run: |
+          zip -r kartoza-world-${{ github.event.pull_request.head.sha }}.zip kartoza_world/ \
+            -x "kartoza_world/__pycache__/*" \
+            -x "kartoza_world/*.pyc"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kartoza-world-plugin-pr-${{ github.event.pull_request.number }}
+          path: "*.zip"
+          retention-days: 7

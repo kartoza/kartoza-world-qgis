@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+site_name: Kartoza World QGIS Plugin
+site_description: 21 stunning vector tile map styles from world.kartoza.com for QGIS
+site_url: https://kartoza.github.io/kartoza-world-qgis/
+repo_url: https://github.com/kartoza/kartoza-world-qgis
+repo_name: kartoza/kartoza-world-qgis
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: orange
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: orange
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.tabs
+    - navigation.footer
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  icon:
+    repo: fontawesome/brands/github
+
+nav:
+  - Home:
+      - Overview: index.md
+      - Elevator View: elevator-view.md
+  - User Guide:
+      - Getting Started: user-guide.md
+      - Style Gallery: style-gallery.md
+  - Administrator Guide:
+      - Deployment: admin-guide.md
+  - Developer Guide:
+      - Development Setup: developer-guide.md
+      - Contributing: contributing.md
+      - Architecture: architecture.md
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/kartoza/kartoza-world-qgis
+    - icon: fontawesome/solid/globe
+      link: https://kartoza.com
+
+copyright: "Made with love by <a href='https://kartoza.com'>Kartoza</a> | <a href='https://github.com/sponsors/kartoza'>Donate!</a> | <a href='https://github.com/kartoza/kartoza-world-qgis'>GitHub</a>"
