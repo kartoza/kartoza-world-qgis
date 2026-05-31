@@ -11,6 +11,10 @@ Files: kartoza_world/icons/*
 Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
 License: GPL-3.0-or-later
 
+Files: kartoza_world/data/*
+Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
+License: GPL-3.0-or-later
+
 Files: docs/*
 Copyright: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
 License: GPL-3.0-or-later

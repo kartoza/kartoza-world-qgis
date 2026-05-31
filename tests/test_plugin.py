@@ -1,81 +1,55 @@
 # SPDX-FileCopyrightText: 2026 Kartoza (Pty) Ltd <info@kartoza.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests for the Kartoza World plugin URL resolution logic."""
+"""Tests for Kartoza World plugin constants and connection logic.
 
-from kartoza_world.plugin import KartozaWorldPlugin
-from kartoza_world.styles import BASE_URL
+These tests avoid importing qgis modules so they can run outside QGIS.
+"""
 
+import os
 
-def test_resolve_style_urls_sources():
-    """Verify that relative tile URLs are resolved to absolute."""
-    style = {
-        "sources": {
-            "planet": {
-                "tiles": ["/services/planet/tiles/{z}/{x}/{y}.pbf"],
-            }
-        }
-    }
-    resolved = KartozaWorldPlugin._resolve_style_urls(style)
-    assert resolved["sources"]["planet"]["tiles"][0] == (
-        f"{BASE_URL}/services/planet/tiles/{{z}}/{{x}}/{{y}}.pbf"
-    )
+from kartoza_world.styles import BACKGROUND_TIF, STYLES, TILE_URL, style_url
+
+CONNECTION_PREFIX = "qgis/connections-vector-tile"
+CONNECTION_GROUP = "Kartoza World"
 
 
-def test_resolve_style_urls_glyphs():
-    """Verify that relative glyph URLs are resolved to absolute."""
-    style = {"glyphs": "/fonts/{fontstack}/{range}.pbf"}
-    resolved = KartozaWorldPlugin._resolve_style_urls(style)
-    assert resolved["glyphs"] == f"{BASE_URL}/fonts/{{fontstack}}/{{range}}.pbf"
+def test_connection_names_are_unique():
+    """Verify that generated connection names are all unique."""
+    names = [f"{CONNECTION_GROUP} - {name}" for _, name, _bg in STYLES]
+    assert len(names) == len(set(names))
 
 
-def test_resolve_style_urls_sprite():
-    """Verify that relative sprite URLs are resolved to absolute."""
-    style = {"sprite": "/sprites/icons"}
-    resolved = KartozaWorldPlugin._resolve_style_urls(style)
-    assert resolved["sprite"] == f"{BASE_URL}/sprites/icons"
+def test_all_styled_entries_have_style_urls():
+    """Verify that every styled entry produces a valid style URL."""
+    for slug, _, _bg in STYLES:
+        if slug is None:
+            continue
+        url = style_url(slug)
+        assert url.startswith("https://")
+        assert slug in url
 
 
-def test_resolve_style_urls_absolute_unchanged():
-    """Verify that already-absolute URLs are not modified."""
-    style = {
-        "sources": {
-            "test": {
-                "tiles": ["https://example.com/tiles/{z}/{x}/{y}.pbf"],
-            }
-        },
-        "glyphs": "https://example.com/fonts/{fontstack}/{range}.pbf",
-        "sprite": "https://example.com/sprites/icons",
-    }
-    resolved = KartozaWorldPlugin._resolve_style_urls(style)
-    assert (
-        resolved["sources"]["test"]["tiles"][0]
-        == "https://example.com/tiles/{z}/{x}/{y}.pbf"
-    )
-    assert (
-        resolved["glyphs"]
-        == "https://example.com/fonts/{fontstack}/{range}.pbf"
-    )
-    assert resolved["sprite"] == "https://example.com/sprites/icons"
+def test_unstyled_entry_exists():
+    """Verify that an unstyled entry with None slug exists."""
+    unstyled = [(s, n) for s, n, _bg in STYLES if s is None]
+    assert len(unstyled) == 1
+    assert unstyled[0][1] == "Unstyled"
 
 
-def test_resolve_style_urls_empty_dict():
-    """Verify that an empty style dict is handled gracefully."""
-    resolved = KartozaWorldPlugin._resolve_style_urls({})
-    assert resolved == {}
+def test_tile_url_is_absolute():
+    """Verify the tile URL is absolute HTTPS."""
+    assert TILE_URL.startswith("https://")
 
 
-def test_resolve_style_urls_source_url_field():
-    """Verify that a relative 'url' field in sources is resolved."""
-    style = {
-        "sources": {
-            "test": {
-                "url": "/services/test/tilejson.json",
-            }
-        }
-    }
-    resolved = KartozaWorldPlugin._resolve_style_urls(style)
-    assert (
-        resolved["sources"]["test"]["url"]
-        == f"{BASE_URL}/services/test/tilejson.json"
-    )
+def test_connection_key_format():
+    """Verify the QSettings key format for each connection."""
+    for _, display_name, _bg in STYLES:
+        name = f"{CONNECTION_GROUP} - {display_name}"
+        key = f"{CONNECTION_PREFIX}/{name}/url"
+        assert "qgis/connections-vector-tile/Kartoza World" in key
+
+
+def test_background_tif_exists():
+    """Verify that the background raster file exists."""
+    assert os.path.isfile(BACKGROUND_TIF)

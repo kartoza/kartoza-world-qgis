@@ -21,6 +21,7 @@
             pythonPkgs.black
             pythonPkgs.ruff
             pythonPkgs.isort
+            pkgs.gdal
             pkgs.pre-commit
             pkgs.gh
             pkgs.git
