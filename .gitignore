@@ -14,3 +14,4 @@ claude.sh
 .pytest_cache/
 *.egg
 .mypy_cache/
+.claude
